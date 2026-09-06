@@ -1,0 +1,8 @@
+{
+  "name": "performance-optimization-demo",
+  "version": "1.0.0",
+  "description": "Before/after demo: N+1 queries + no caching vs batched + cached + indexed. Zero dependencies.",
+  "scripts": {
+    "benchmark": "node benchmark.js"
+  }
+}
