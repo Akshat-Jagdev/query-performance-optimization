@@ -1,6 +1,6 @@
 # 01 · Performance Optimization
 
-A before/after demo of the two most common API performance problems — **N+1 queries** and **no caching** — and how to fix them. It ships two versions of the same API and a benchmark that measures the difference. This is the project that produces a real, quantifiable number for your resume.
+A before/after demo of the two most common API performance problems — **N+1 queries** and **no caching** — and how to fix them. It ships two versions of the same API and a benchmark that measures the difference.
 
 ---
 
@@ -11,7 +11,7 @@ Real-world APIs get slow for a few recurring reasons. This project simulates two
 1. **N+1 queries** — the code fetches a list, then runs *one more query per row* (N rows → N+1 queries). If each query takes 5ms and there are 100 rows, that's **500ms per request** just waiting on the database.
 2. **No caching** — every request recomputes the same result from scratch, even when nothing changed.
 
-A slow API means slow pages, angry users, and higher server costs. Fixing it is a classic, interview-friendly achievement.
+A slow API means slow pages, angry users, and higher server costs.
 
 ---
 
@@ -74,14 +74,6 @@ Result: latency reduced 99.0% (100.0x faster), throughput 100x
 ```
 
 The exact numbers depend on your machine, but the FAST server should be **~99% faster** and handle **~100x more requests per second**.
-
----
-
-## The resume bullet (use the real number from your run)
-
-> **Reduced API response time from 500ms to 5ms (99% faster) and increased throughput 100x** by batching N+1 database queries in parallel, adding an in-memory cache with TTL, and precomputing a search index.
-
-Swap in the numbers your benchmark actually prints — that's the honest, defensible version.
 
 ---
 
