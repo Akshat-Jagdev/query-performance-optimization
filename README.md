@@ -1,10 +1,10 @@
-# 01 · Performance Optimization
+# Performance Optimization
 
-A before/after demo of the two most common API performance problems — **N+1 queries** and **no caching** — and how to fix them. It ships two versions of the same API and a benchmark that measures the difference.
+A before/after demo of two common API performance problems — **N+1 queries** and **no caching**. The database is simulated with a 5 ms delay per query. It ships two versions of the same API and a benchmark that measures the difference.
 
 ---
 
-## The problem (why this matters)
+## The problem
 
 Real-world APIs get slow for a few recurring reasons. This project simulates two of them:
 
@@ -15,7 +15,7 @@ A slow API means slow pages, angry users, and higher server costs.
 
 ---
 
-## The logic (A → Z)
+## How it works
 
 ### The slow version (`server-slow.js`)
 - Has 100 rows of fake "items" in memory.
@@ -32,7 +32,7 @@ Three fixes, each targeting one cause:
 
 | Fix | What it does | Why it's fast |
 |---|---|---|
-| **Batch** | `Promise.all(ITEMS.map(fakeQuery))` runs all 100 queries **in parallel** | 5ms total instead of 500ms |
+| **Parallel** | `Promise.all(ITEMS.map(fakeQuery))` runs all 100 queries at once | about one 5ms wait instead of 100 in a row |
 | **Cache** | `cached(key, compute)` stores results in a `Map` with a 10s TTL | repeated requests are instant |
 | **Index** | `searchIndex` Map is built **once at startup** | search becomes O(1) instead of O(n) |
 
@@ -46,7 +46,8 @@ Three fixes, each targeting one cause:
 ## How to run
 
 ```bash
-cd ~/Desktop/projects/01-performance-optimization
+git clone https://github.com/Akshat-Jagdev/query-performance-optimization.git
+cd query-performance-optimization
 
 # Option A: run the benchmark (starts both servers, measures, stops)
 node benchmark.js
@@ -66,23 +67,21 @@ No `npm install` needed — it uses only Node's built-in modules.
 ┌──────────┬────────────┬──────────┬────────────┐
 │ server   │ avg latency│ p95      │ throughput │
 ├──────────┼────────────┼──────────┼────────────┤
-│ SLOW     │ 500.0ms    │ 500.0ms  │ 2          │
-│ FAST     │ 5.0ms      │ 5.0ms    │ 200        │
+│ SLOW     │ 576.5ms    │ 592.1ms  │ 2          │
+│ FAST     │ 2.0ms      │ 2.3ms    │ 500        │
 └──────────┴────────────┴──────────┴────────────┘
-
-Result: latency reduced 99.0% (100.0x faster), throughput 100x
 ```
 
-The exact numbers depend on your machine, but the FAST server should be **~99% faster** and handle **~100x more requests per second**.
+Measured on an Apple M1, 30 December 2026, 20 requests to each server. Do not read the ratio as a general speed-up: the query delay is simulated, and after the first request the fast server answers from its cache. Against a real database, the usual fix for N+1 is one joined or `IN (...)` query, not 100 parallel ones.
 
 ---
 
 ## File structure
 
 ```
-01-performance-optimization/
+query-performance-optimization/
 ├── server-slow.js    # the "before" — N+1 queries, no caching
-├── server-fast.js    # the "after" — batched, cached, indexed
+├── server-fast.js    # the "after" — parallel, cached, indexed
 ├── benchmark.js      # measures both and prints the comparison
 └── README.md         # this file
 ```
